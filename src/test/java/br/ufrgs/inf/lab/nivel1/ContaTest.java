@@ -13,7 +13,7 @@ import org.junit.jupiter.api.Test;
  * REMOVA a linha @Disabled e a linha fail(...) e rode de novo.
  *
  * Padrão usado em todos os testes (AAA):
- *   Arrange (preparar)  ->  Act (agir)  ->  Assert (verificar)
+ * Arrange (preparar) -> Act (agir) -> Assert (verificar)
  */
 class ContaTest {
 
@@ -36,12 +36,12 @@ class ContaTest {
 
     @Test
     void depositoValidoDeveAumentarOSaldo() {
-        Conta conta = new Conta("Ana", 100.0);   // Arrange
+        Conta conta = new Conta("Ana", 100.0); // Arrange
 
         boolean depositou = conta.depositar(50.0); // Act
 
-        assertTrue(depositou);                          // Assert: o método devolveu true
-        assertEquals(150.0, conta.getSaldo(), DELTA);   // Assert: o saldo mudou
+        assertTrue(depositou); // Assert: o método devolveu true
+        assertEquals(150.0, conta.getSaldo(), DELTA); // Assert: o saldo mudou
     }
 
     // ---------------------------------------------------------------
@@ -49,20 +49,22 @@ class ContaTest {
     // ---------------------------------------------------------------
 
     @Test
-    @Disabled("N1-A: complete e remova esta linha")
     void depositoComValorNegativoDeveSerRecusado() {
         Conta conta = new Conta("Ana", 100.0);
-        
-        // PASSO 1: chame conta.depositar(-10.0) e guarde o resultado numa variável boolean.
-        // PASSO 2: verifique com assertFalse(...) que o depósito foi recusado.
-        // PASSO 3: verifique com assertEquals(esperado, obtido, DELTA) que o saldo NÃO mudou
-        //          (continua 100.0).
 
-        fail("Complete o teste N1-A");
+        // PASSO 1: chame conta.depositar(-10.0) e guarde o resultado numa variável
+        // boolean.
+        // PASSO 2: verifique com assertFalse(...) que o depósito foi recusado.
+        // PASSO 3: verifique com assertEquals(esperado, obtido, DELTA) que o saldo NÃO
+        // mudou
+        // (continua 100.0).
+        boolean depositou = conta.depositar(-10.0);
+        assertFalse(depositou);
+        assertEquals(conta.getSaldo(), 100.0, DELTA);
+
     }
 
     @Test
-    @Disabled("N1-B: complete e remova esta linha")
     void saqueValidoDeveDiminuirOSaldo() {
         Conta conta = new Conta("Ana", 100.0);
 
@@ -70,32 +72,45 @@ class ContaTest {
         // PASSO 2: verifique com assertTrue(...) que o saque foi aceito.
         // PASSO 3: verifique com assertEquals que o saldo agora é 70.0.
 
-        fail("Complete o teste N1-B");
+        // Arrange + Act
+        boolean sacou = conta.sacar(30.0);
+        // Assert
+        assertTrue(sacou);
+        assertEquals(70.0, conta.getSaldo(), DELTA);
     }
 
     @Test
-    @Disabled("N1-C: complete e remova esta linha")
     void saqueMaiorQueOSaldoDeveSerRecusado() {
+        // Arrange
         Conta conta = new Conta("Ana", 100.0);
 
         // PASSO 1: tente sacar 100.01 e guarde o resultado.
         // PASSO 2: verifique com assertFalse(...) que o saque foi recusado.
         // PASSO 3: verifique que o saldo continua 100.0.
-
-        fail("Complete o teste N1-C");
+        // Act
+        boolean sacou = conta.sacar(100.01);
+        // Assert
+        assertFalse(sacou);
+        assertEquals(100.0, conta.getSaldo(), DELTA);
     }
 
     @Test
     @Disabled("N1-D: complete e remova esta linha")
     void saqueDoSaldoExatoDeveSerPermitidoEZerarAConta() {
+        // arrange
         Conta conta = new Conta("Ana", 100.0);
 
         // Este é um TESTE DE VALOR-LIMITE (fronteira): sacar exatamente o saldo.
         // PASSO 1: saque 100.0 e guarde o resultado.
         // PASSO 2: verifique com assertTrue(...) que o saque foi aceito.
         // PASSO 3: verifique com assertEquals que o saldo é 0.0.
-        // PASSO 4 (reflexão): por que o código usa "valor > saldo" e não "valor >= saldo"?
-
-        fail("Complete o teste N1-D");
+        // PASSO 4 (reflexão): por que o código usa "valor > saldo" e não "valor >=
+        // saldo"?
+        // act
+        boolean sacou = conta.sacar(100.0);
+        // assert
+        assertTrue(sacou);
+        assertEquals(conta.getSaldo(), 0.0, DELTA);
+        // pois é permitido sacar uma quantidade igual ao salddo
     }
 }
