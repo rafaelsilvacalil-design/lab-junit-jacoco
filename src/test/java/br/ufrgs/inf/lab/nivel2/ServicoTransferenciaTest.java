@@ -51,47 +51,72 @@ class ServicoTransferenciaTest {
     // ---------------------------------------------------------------
 
     @Test
-    @Disabled("N2-A")
     void transferenciaAcimaDe1000PagaTarifaDe1Porcento() {
-        // DADO   origem com 10.000 e destino com 0
-        // QUANDO transfere 2.000
-        // ENTÃO  status = ?  | calcularTarifa(2000) = ?  | saldo da origem = ?  | saldo do destino = ?
-        //        (calcule os valores esperados na mão ANTES de rodar!)
-        fail("Escreva o teste N2-A");
+        // act
+        StatusTransferencia status = servico.transferir(origem, destino, 2000.0);
+        // assert
+        assertEquals(StatusTransferencia.OK, status);
+        assertEquals(20.0, servico.calcularTarifa(2000.0), DELTA);
+        assertEquals(7_980.0, origem.getSaldo(), DELTA);
+        assertEquals(2_000.0, destino.getSaldo(), DELTA);
+
     }
 
     @Test
-    @Disabled("N2-B")
     void transferenciaDeExatamente1000NaoPagaTarifa() {
-        // Valor-limite da regra R4: "ACIMA de 1.000" ... e 1.000 exatos?
-        // Verifique o status, a tarifa e os saldos.
-        fail("Escreva o teste N2-B");
+        // act
+        StatusTransferencia status = servico.transferir(origem, destino, 1000.0);
+        // assert
+        assertEquals(StatusTransferencia.OK, status);
+        assertEquals(0.0, servico.calcularTarifa(1000.0), DELTA);
+        assertEquals(9_000.0, origem.getSaldo(), DELTA);
+        assertEquals(1_000.0, destino.getSaldo(), DELTA);
     }
 
     @Test
-    @Disabled("N2-C")
     void transferenciaAcimaDoLimiteDeveSerRecusada() {
-        // Qual status? Qual o valor mínimo que ultrapassa o limite (R3)?
-        // E um teste com EXATAMENTE o limite: o que deveria acontecer?
-        // Verifique também que nenhuma conta foi alterada.
-        fail("Escreva o teste N2-C");
+        // act
+        StatusTransferencia status = servico.transferir(origem, destino, 20_000.0);
+        // assert
+        assertEquals(StatusTransferencia.ACIMA_DO_LIMITE, status);
+        assertEquals(10_000.0, origem.getSaldo(), DELTA);
+        assertEquals(0.0, destino.getSaldo(), DELTA);
+
     }
 
     @Test
-    @Disabled("N2-D")
     void saldoInsuficienteParaValorMaisTarifaNaoAlteraNenhumaConta() {
-        // DICA: crie uma conta de origem com saldo suficiente para o VALOR,
-        //       mas NÃO suficiente para VALOR + TARIFA (ex.: saldo 2.000, valor 2.000).
-        // Verifique o status e que origem E destino mantêm os saldos originais.
-        fail("Escreva o teste N2-D");
+        // arrange
+        origem = new Conta("Origem", 2_000.0);
+
+        // act
+        StatusTransferencia status = servico.transferir(origem, destino, 2_000.0);
+
+        // assert
+        assertEquals(StatusTransferencia.SALDO_INSUFICIENTE, status);
+        assertEquals(2_000.0, origem.getSaldo(), DELTA);
+        assertEquals(0.0, destino.getSaldo(), DELTA);
     }
 
     @Test
-    @Disabled("N2-E")
     void mesmaContaEValorInvalidoDevemSerRecusados() {
         // Cubra R1 (mesma conta) e R2 (valor zero e valor negativo).
-        // Quantos testes/asserts você precisa para exercitar os DOIS lados de cada "if"?
+        // Quantos testes/asserts você precisa para exercitar os DOIS lados de cada
+        // "if"?
         // Em todos os casos, confira o status E que os saldos não mudaram.
-        fail("Escreva o teste N2-E");
+        // arrange
+        origem = new Conta("Origem", 2_000.0);
+        // act
+        StatusTransferencia statusMsmConta = servico.transferir(origem, origem, 1000.0);
+        StatusTransferencia statusValorZero = servico.transferir(origem, destino, 0.0);
+        StatusTransferencia statusValorNegativo = servico.transferir(origem, destino, -1000.0);
+
+        // assert
+        assertTrue(statusMsmConta == StatusTransferencia.MESMA_CONTA);
+        assertTrue(statusValorZero == StatusTransferencia.VALOR_INVALIDO);
+        assertTrue(statusValorNegativo == StatusTransferencia.VALOR_INVALIDO);
+        assertEquals(2_000.0, origem.getSaldo(), DELTA);
+        assertEquals(0.0, destino.getSaldo(), DELTA);
+
     }
 }
